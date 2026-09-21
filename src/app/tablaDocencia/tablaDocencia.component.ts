@@ -333,7 +333,7 @@ export class TablaDocenciaComponent implements OnInit {
   claseEstado(estado: string): string {
     const e = (estado || '').toLowerCase();
     if (e.includes('completa')) return 'est-completada';
-    if (e.includes('suspende')) return 'est-suspendida';
+    if (e.includes('suspend')) return 'est-suspendida';
     if (e.includes('reprogra')) return 'est-reprogramada';
     return 'est-programado';
   }

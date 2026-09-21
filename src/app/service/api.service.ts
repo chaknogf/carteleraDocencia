@@ -57,7 +57,7 @@ export class ApiService {
     const token = response.data.access_token;
     if (token) {
       localStorage.setItem('access_token', token);
-      this.getCurrentUser();
+      await this.getCurrentUser();
     } else {
       throw new Error('No se recibió el token.');
     }
@@ -81,10 +81,12 @@ export class ApiService {
       // Guardamos valores en localStorage
       localStorage.setItem('username', username);
       localStorage.setItem('role', role);
-      localStorage.setItem('servicio_id', servicio_id.toString());
+      localStorage.setItem('servicio_id', servicio_id != null ? servicio_id.toString() : '');
 
       // 🔹 Obtenemos subdirección asociada al servicio
-      await this.getSub(servicio_id);
+      if (servicio_id != null) {
+        await this.getSub(servicio_id);
+      }
 
       // console.log('✅ Usuario autenticado:', response.data);
       return response.data;
@@ -103,8 +105,7 @@ export class ApiService {
       const data = await this.getServiciosResponsables({ id: servicio_id });
       if (data && data.length > 0) {
         this.subId = data[0].subdireccion_id;
-        localStorage.setItem('subId', this.subId);
-        // console.log('📦 Subdirección almacenada:', this.subId);
+        localStorage.setItem('subId', this.subId != null ? this.subId.toString() : '');
       }
     } catch (error) {
       console.error('⚠️ Error obteniendo subdirección:', error);
@@ -116,9 +117,9 @@ export class ApiService {
     localStorage.removeItem('username');
     localStorage.removeItem('role');
     localStorage.removeItem('servicio_id');
-    window.location.reload();
-
-
+    localStorage.removeItem('subId');
+    this.clearAuthToken();
+    this.router.navigate(['/login']);
   }
 
   /**
@@ -556,39 +557,22 @@ export class ApiService {
   }
 
   async getExcel(filtros: any): Promise<void> {
-    try {
-      const response = await this.api.get('/reporte/excel', {
-        params: limpiarParametros(filtros),
-        responseType: 'blob',
-        timeout: 30000
-      });
+    const response = await this.api.get('/reporte/excel', {
+      params: limpiarParametros(filtros),
+      responseType: 'blob',
+      timeout: 30000
+    });
 
-      if (!response.data || response.data.size === 0) {
-        throw new Error('Archivo vacío');
-      }
-
-      const url = URL.createObjectURL(response.data);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `reporte_actividades_${Date.now()}.xlsx`;
-      link.click();
-      URL.revokeObjectURL(url);
-
-      console.log('✅ Reporte Excel descargado');
-
-    } catch (error: any) {
-      const status = error.response?.status;
-
-      if (status === 404) {
-        alert('No hay datos para generar el reporte');
-      } else if (status === 500) {
-        alert('Error interno al generar el reporte');
-      } else {
-        alert('No se pudo descargar el archivo');
-      }
-
-      console.error('❌ Error al descargar Excel:', error);
+    if (!response.data || response.data.size === 0) {
+      throw { response: { status: 404 } };
     }
+
+    const url = URL.createObjectURL(response.data);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `reporte_actividades_${Date.now()}.xlsx`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
 
@@ -603,7 +587,7 @@ export class ApiService {
       // console.log(response.data);
       return response.data;
     } catch (error) {
-      console.error('❌ Error al obtener ejecución de actividades:', error);
+      console.error('❌ Error al obtener resumen anual:', error);
       throw error;
     }
   }

@@ -6,7 +6,6 @@ import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
 import { ApiService } from '../../service/api.service';
 import { NavbarComponent } from "../../navs/navbar/navbar.component";
-import { Console } from 'node:console';
 
 
 @Component({

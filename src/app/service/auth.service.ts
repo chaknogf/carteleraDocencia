@@ -10,12 +10,19 @@ export class AuthService {
   // 🔹 Iniciar sesión con Google
   async loginWithGoogle(id_token: string): Promise<void> {
     const response = await this.api.authGoogle(id_token);
-    localStorage.setItem(this.TOKEN_KEY, response.access_token);
+    const token = response?.access_token;
+    if (!token) {
+      throw new Error('No se recibió token de Google.');
+    }
+    localStorage.setItem(this.TOKEN_KEY, token);
+    await this.api.getCurrentUser();
   }
 
   // 🔹 Obtener token actual
   getToken(): string | null {
-    return localStorage.getItem(this.TOKEN_KEY);
+    const token = localStorage.getItem(this.TOKEN_KEY);
+    if (!token || token === 'undefined' || token === 'null') return null;
+    return token;
   }
 
   // 🔹 Verificar si hay sesión activa
@@ -26,5 +33,10 @@ export class AuthService {
   // 🔹 Cerrar sesión
   logout(): void {
     localStorage.removeItem(this.TOKEN_KEY);
+    localStorage.removeItem('username');
+    localStorage.removeItem('role');
+    localStorage.removeItem('servicio_id');
+    localStorage.removeItem('subId');
+    this.api.clearAuthToken();
   }
 }

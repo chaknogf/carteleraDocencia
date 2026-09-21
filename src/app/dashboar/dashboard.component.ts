@@ -145,8 +145,8 @@ export class DashboardComponent implements OnInit {
     const filtros: any = { anio: this.anioSeleccion };
     if (this.mesSeleccionado > 0) filtros.mes = this.mesSeleccionado;
     if (!this.reporteTodos) {
-      filtros.subId = this.subdireccionId;
-      filtros.servicioId = this.servicioId;
+      filtros.subdireccion_id = this.subdireccionId;
+      filtros.servicio_id = this.servicioId;
     }
     return filtros;
   }
@@ -201,15 +201,10 @@ export class DashboardComponent implements OnInit {
     if (this.descargando || !this.puedeReporte) return;
     this.descargando = true;
     try {
-      const filtros: any = { anio: this.anioSeleccion };
-      if (this.mesSeleccionado > 0) filtros.mes = this.mesSeleccionado;
-      if (!this.reporteTodos) {
-        filtros.subdireccion_id = this.subdireccionId;
-        filtros.servicio_id = this.servicioId;
-      }
-      await this.api.getExcel(filtros);
+      await this.api.getExcel(this.buildFiltrosReporte());
     } catch (error: any) {
-      if (error?.response?.status === 404) {
+      const status = error?.response?.status;
+      if (status === 404) {
         alert('No hay datos para generar el reporte');
       } else {
         alert('Error al descargar el reporte');
@@ -223,11 +218,14 @@ export class DashboardComponent implements OnInit {
 
   async cargarAnalitica() {
     this.cargandoAnalitica = true;
-    await Promise.all([
-      this.cargarEjecucion(),
-      this.cargarResumen()
-    ]);
-    this.cargandoAnalitica = false;
+    try {
+      await Promise.all([
+        this.cargarEjecucion(),
+        this.cargarResumen()
+      ]);
+    } finally {
+      this.cargandoAnalitica = false;
+    }
   }
 
   async cargarEjecucion() {
@@ -278,7 +276,7 @@ export class DashboardComponent implements OnInit {
   }
 
   ejecucionPorcentaje(data: Ejecucion): number {
-    const pct = (data.ejecutado ?? 0) * 100;
-    return Math.min(pct, 100);
+    if (!data.total) return 0;
+    return Math.min(Math.round((data.ejecutado / data.total) * 100), 100);
   }
 }

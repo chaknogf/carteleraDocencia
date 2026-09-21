@@ -195,6 +195,10 @@ export class FormularioComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnDestroy(): void {
     this.mqMovil?.removeEventListener('change', this.onBreakpointCambio);
+    if (this.mouseMoveHandler) {
+      document.removeEventListener('mousemove', this.mouseMoveHandler);
+      this.mouseMoveHandler = null;
+    }
   }
 
   private onBreakpointCambio = (ev: MediaQueryListEvent): void => {
@@ -308,13 +312,16 @@ export class FormularioComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   agregarResponsable(): void {
-    const keys = Object.keys(this.actividad.persona_responsable || {});
-    // Inicializa si aún no existe
     if (!this.actividad.persona_responsable) {
       this.actividad.persona_responsable = {};
     }
-    const nuevoKey = 'r' + keys.length;
-    // Solo agrega la nueva clave sin sobrescribir las existentes
+    const keys = Object.keys(this.actividad.persona_responsable);
+    let maxNum = -1;
+    for (const k of keys) {
+      const n = parseInt(k.replace('r', ''), 10);
+      if (!isNaN(n) && n > maxNum) maxNum = n;
+    }
+    const nuevoKey = 'r' + (maxNum + 1);
     this.actividad.persona_responsable[nuevoKey] = { nombre: '', puesto: '' };
   }
 
@@ -342,11 +349,14 @@ export class FormularioComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  private mouseMoveHandler: ((e: MouseEvent) => void) | null = null;
+
   ngAfterViewInit() {
-    document.addEventListener('mousemove', (e) => {
+    this.mouseMoveHandler = (e: MouseEvent) => {
       document.body.style.setProperty('--mouse-x', e.clientX + 'px');
       document.body.style.setProperty('--mouse-y', e.clientY + 'px');
-    });
+    };
+    document.addEventListener('mousemove', this.mouseMoveHandler);
   }
 
 
