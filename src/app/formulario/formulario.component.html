@@ -105,7 +105,7 @@
         <div class="form-group row-3">
           <label for="mes">Mes a Desarrollar</label>
           <select [(ngModel)]="actividad.mes_id" name="mes_id">
-            <option *ngFor="let m of meses" [value]="m.value">
+            <option *ngFor="let m of meses" [ngValue]="m.value">
               {{ m.label }}
             </option>
           </select>
@@ -138,7 +138,7 @@
           <label for="lugar">Lugar</label>
 
           <select [(ngModel)]="actividad.lugar_id" name="lugar_id">
-            <option *ngFor="let item of lugares" [value]="item.id">
+            <option *ngFor="let item of lugares" [ngValue]="item.id">
               {{ item.nombre }}
             </option>
           </select>

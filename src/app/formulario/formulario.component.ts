@@ -281,16 +281,29 @@ export class FormularioComponent implements OnInit, OnChanges, OnDestroy {
 
 
   agregar(): void {
-    // Serializamos correctamente el payload
+    const faltantes: string[] = [];
+    if (!this.actividad.actividad_id) faltantes.push('Tipo de Actividad');
+    if (!this.actividad.modalidad_id) faltantes.push('Modalidad');
+    if (!this.actividad.mes_id) faltantes.push('Mes');
+    if (!this.actividad.lugar_id) faltantes.push('Lugar');
+    if (!this.actividad.fecha_programada) faltantes.push('Fecha Programada');
+    if (!this.actividad.tema?.trim()) faltantes.push('Tema');
+
+    if (faltantes.length > 0) {
+      alert('Complete los campos obligatorios:\n- ' + faltantes.join('\n- '));
+      return;
+    }
+
     const payload = this.prepararActividadPayload(this.actividad);
 
     this.api.createActividad(payload)
       .then(() => {
-        // console.log('✅ Actividad creada correctamente');
         this.router.navigate(['tabla']);
       })
       .catch((error) => {
-        console.error('❌ Error al crear actividad:', error, payload);
+        const detalle = error.response?.data?.detail || error.message;
+        console.error('❌ Error al crear actividad:', detalle, payload);
+        alert('Error al crear actividad:\n' + detalle);
       });
   }
 
