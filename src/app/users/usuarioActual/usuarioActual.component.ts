@@ -7,8 +7,6 @@ import { Router } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { IconService } from '../../service/icon.service';
 import { logoutIcon } from '../../shared/icons/icons';
-import { UserInfo } from 'node:os';
-import { get } from 'node:http';
 
 @Component({
   selector: 'app-usuarioActual',

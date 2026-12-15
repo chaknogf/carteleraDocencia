@@ -57,7 +57,7 @@ export class ApiService {
     const token = response.data.access_token;
     if (token) {
       localStorage.setItem('access_token', token);
-      this.getCurrentUser();
+      await this.getCurrentUser();
     } else {
       throw new Error('No se recibió el token.');
     }
@@ -81,10 +81,12 @@ export class ApiService {
       // Guardamos valores en localStorage
       localStorage.setItem('username', username);
       localStorage.setItem('role', role);
-      localStorage.setItem('servicio_id', servicio_id.toString());
+      localStorage.setItem('servicio_id', servicio_id != null ? servicio_id.toString() : '');
 
       // 🔹 Obtenemos subdirección asociada al servicio
-      await this.getSub(servicio_id);
+      if (servicio_id != null) {
+        await this.getSub(servicio_id);
+      }
 
       // console.log('✅ Usuario autenticado:', response.data);
       return response.data;
@@ -103,8 +105,7 @@ export class ApiService {
       const data = await this.getServiciosResponsables({ id: servicio_id });
       if (data && data.length > 0) {
         this.subId = data[0].subdireccion_id;
-        localStorage.setItem('subId', this.subId);
-        // console.log('📦 Subdirección almacenada:', this.subId);
+        localStorage.setItem('subId', this.subId != null ? this.subId.toString() : '');
       }
     } catch (error) {
       console.error('⚠️ Error obteniendo subdirección:', error);
@@ -116,9 +117,9 @@ export class ApiService {
     localStorage.removeItem('username');
     localStorage.removeItem('role');
     localStorage.removeItem('servicio_id');
-    window.location.reload();
-
-
+    localStorage.removeItem('subId');
+    this.clearAuthToken();
+    this.router.navigate(['/login']);
   }
 
   /**
