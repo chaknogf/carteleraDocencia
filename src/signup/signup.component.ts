@@ -130,10 +130,16 @@ export class SignupComponent implements OnInit {
   }
 
   private mensajeError(error: any): string {
-    if (error?.response?.status === 409) {
+    const status = error?.response?.status;
+    const detail = error?.response?.data?.detail;
+
+    if (typeof detail === 'string' && detail.trim() && (status === 400 || status === 409)) {
+      return detail;
+    }
+    if (status === 409) {
       return 'Ese usuario o correo ya está registrado.';
     }
-    if (error?.response?.status === 400) {
+    if (status === 400) {
       return 'Verifica los datos ingresados.';
     }
     return 'No se pudo completar el registro. Inténtalo de nuevo.';
