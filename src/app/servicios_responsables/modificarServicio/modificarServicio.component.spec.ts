@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ModificarServicioComponent } from './modificarServicio.component';
 import { ApiService } from '../../service/api.service';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('ModificarServicioComponent', () => {
   let component: ModificarServicioComponent;
@@ -11,11 +11,13 @@ describe('ModificarServicioComponent', () => {
 
   beforeEach(async () => {
     apiSpy = jasmine.createSpyObj('ApiService', [
-      'getServiciosResponsables', 'getSubdirecciones',
-      'createServicioResponsable', 'updateServicioResponsable'
+      'getSubdirecciones',
+      'getServiciosResponsables',
+      'createServicioResponsable',
+      'updateServicioResponsable',
     ]);
-    apiSpy.getServiciosResponsables.and.resolveTo([]);
     apiSpy.getSubdirecciones.and.resolveTo([]);
+    apiSpy.getServiciosResponsables.and.resolveTo([]);
 
     await TestBed.configureTestingModule({
       imports: [ModificarServicioComponent],
@@ -33,5 +35,9 @@ describe('ModificarServicioComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should load subdirecciones on init', () => {
+    expect(apiSpy.getSubdirecciones).toHaveBeenCalled();
   });
 });

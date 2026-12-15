@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ApiService } from './api.service';
+import { environment as prodEnvironment } from '../../environments/environment.prod';
 
 describe('ApiService', () => {
   let service: ApiService;
@@ -173,6 +174,94 @@ describe('ApiService', () => {
       const mockApi = service['api'] as any;
       const callArgs = mockApi.get.calls.mostRecent().args;
       expect(callArgs[1].params).toEqual({ id: 1 });
+    });
+  });
+
+  describe('production environment', () => {
+    it('should point API to the project domain', () => {
+      expect(prodEnvironment.production).toBeTrue();
+      expect(prodEnvironment.apiUrl).toBe('https://hgtecpan.duckdns.org/fad');
+    });
+  });
+
+  describe('user and password recovery endpoints', () => {
+    let mockPost: jasmine.Spy;
+
+    beforeEach(() => {
+      mockPost = jasmine.createSpy().and.resolveTo({ data: { message: 'ok' } });
+      service['api'] = {
+        post: mockPost,
+        defaults: { headers: { common: {} } },
+        interceptors: { request: { use: jasmine.createSpy() } },
+      } as any;
+    });
+
+    it('signup should POST to /user/registro as JSON', async () => {
+      const payload = {
+        nombre: 'Juan',
+        username: 'juan',
+        email: 'juan@example.com',
+        password: 'Abcdef1$',
+        role: 'estandar',
+        estado: 'A',
+        servicio_id: 1,
+      };
+
+      const result = await service.signup(payload);
+
+      expect(result).toEqual({ message: 'ok' });
+      expect(mockPost).toHaveBeenCalledWith('/user/registro', payload, {
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    it('createUser should POST to /user/crear as JSON', async () => {
+      const payload = { nombre: 'Ana', username: 'ana' };
+
+      await service.createUser(payload);
+
+      expect(mockPost).toHaveBeenCalledWith('/user/crear', payload, {
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    it('solicitarRecuperacion should POST email to /user/recuperar-contrasena', async () => {
+      const result = await service.solicitarRecuperacion('ana@example.com');
+
+      expect(result).toEqual({ message: 'ok' });
+      expect(mockPost).toHaveBeenCalledWith(
+        '/user/recuperar-contrasena',
+        JSON.stringify({ email: 'ana@example.com' }),
+        { headers: { 'Content-Type': 'application/json' } }
+      );
+    });
+
+    it('restablecerContrasena should POST token and passwords', async () => {
+      const result = await service.restablecerContrasena('tok', 'Abcdef1$', 'Abcdef1$');
+
+      expect(result).toEqual({ message: 'ok' });
+      expect(mockPost).toHaveBeenCalledWith(
+        '/user/restablecer-contrasena',
+        JSON.stringify({
+          token: 'tok',
+          new_password: 'Abcdef1$',
+          confirm_password: 'Abcdef1$',
+        }),
+        { headers: { 'Content-Type': 'application/json' } }
+      );
+    });
+
+    it('signup should rethrow errors and log them', async () => {
+      const error = { response: { status: 400 } };
+      mockPost.and.returnValue(Promise.reject(error));
+
+      try {
+        await service.signup({});
+        fail('Should have thrown');
+      } catch (e: any) {
+        expect(e).toBe(error);
+        expect(console.error).toHaveBeenCalled();
+      }
     });
   });
 });

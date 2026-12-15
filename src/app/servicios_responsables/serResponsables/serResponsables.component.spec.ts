@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { SerResponsablesComponent } from './serResponsables.component';
 import { ApiService } from '../../service/api.service';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('SerResponsablesComponent', () => {
   let component: SerResponsablesComponent;
@@ -11,10 +11,12 @@ describe('SerResponsablesComponent', () => {
 
   beforeEach(async () => {
     apiSpy = jasmine.createSpyObj('ApiService', [
-      'getServiciosResponsables', 'getSubdirecciones'
+      'getSubdirecciones',
+      'getServiciosResponsables',
+      'deleteServicioResponsable',
     ]);
-    apiSpy.getServiciosResponsables.and.resolveTo([]);
     apiSpy.getSubdirecciones.and.resolveTo([]);
+    apiSpy.getServiciosResponsables.and.resolveTo([]);
 
     await TestBed.configureTestingModule({
       imports: [SerResponsablesComponent],
@@ -31,5 +33,11 @@ describe('SerResponsablesComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should load data on init', () => {
+    expect(
+      apiSpy.getSubdirecciones.calls.count() + apiSpy.getServiciosResponsables.calls.count()
+    ).toBeGreaterThan(0);
   });
 });

@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://www.htecpan.com/fad',
+  apiUrl: 'https://hgtecpan.duckdns.org/fad',
 };
